@@ -962,7 +962,7 @@ async function fallbackTile(z, x, y) { if (!hasCache) throw 0; const c = await c
 const Cached = L.TileLayer.extend({ createTile(co, done) { const img = document.createElement('img'); img.alt = ''; img.setAttribute('role', 'presentation');
   const z = this._getZoomForUrl(), x = ((co.x % (1 << z)) + (1 << z)) % (1 << z), show = b => { const u = URL.createObjectURL(b); img.onload = () => { URL.revokeObjectURL(u); done(null, img) }; img.src = u };
   getTile(this.getTileUrl(co)).then(show).catch(() => fallbackTile(z, x, co.y).then(show)).catch(() => { img.style.visibility = 'hidden'; done(null, img) }); return img } });
-new Cached(TILE, { maxZoom: 15, maxNativeZoom: 13, minZoom: 2, opacity: .95, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+new Cached(TILE, { maxZoom: 18, maxNativeZoom: 18, minZoom: 2, opacity: .95, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
 
 // Etiquetas de ciudades según el zoom (solo las visibles)
 const cityLayer = L.layerGroup().addTo(map);
