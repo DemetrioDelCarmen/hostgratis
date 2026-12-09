@@ -1,4 +1,4 @@
-const PAGE = 'vuelo-page-v1';
+const PAGE = 'vuelo-page-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(PAGE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
 });
