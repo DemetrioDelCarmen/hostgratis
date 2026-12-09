@@ -1,8 +1,10 @@
-const PAGE = 'vuelo-page-v2';
+// Siempre la versión más nueva cuando hay internet; la guardada cuando no.
+const PAGE = 'vuelo-page';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(PAGE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(PAGE).then(c => c.addAll([new Request('./', { cache: 'reload' }), new Request('./index.html', { cache: 'reload' })])).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('vuelo-page') && k !== PAGE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.hostname === 'tile.openstreetmap.org') {
@@ -10,7 +12,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === location.origin && e.request.method === 'GET') {
-    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(PAGE).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(h => h || caches.match('./index.html'))));
+    const key = url.pathname.endsWith('/') ? './' : e.request;   // ignora ?v= y similares
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(PAGE).then(c => c.put(key, cp)); } return r; })
+      .catch(() => caches.match(key).then(h => h || caches.match('./index.html'))));
   }
 });
